@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=239">
+  <link rel="stylesheet" href="css/styles.css?v=276">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -26,6 +26,8 @@
       <a href="#work">work</a>
       <a href="#about">about</a>
       <a href="#contact">contact</a>
+      <!-- résumé: points at the contact section until the PDF is added (then: href="assets/resume.pdf" target="_blank" rel="noopener") -->
+      <a class="nav-resume" href="#contact" aria-label="résumé"><span class="rb-long">résumé</span><span class="rb-short" aria-hidden="true">cv</span><span class="rb-arrow" aria-hidden="true">↗</span></a>
     </nav>
     <p class="nav-meta mono"><span class="nav-place">based in PH</span> <span class="nav-dot" aria-hidden="true"></span> <span id="clock">--:--</span>
       <button class="theme-btn" type="button" aria-label="Dark mode" aria-pressed="false">
@@ -135,8 +137,8 @@
 
         <li class="piece" style="--x:70;--y:60;--w:25">
           <a class="card" href="#work" data-cursor="drag · open" draggable="false">
-            <div class="card-media" style="--c1:#FBE6F0;--c2:#F6D3E5;--ar:430/323;--brand:#E8338A;--brand-ink:#FFFFFF">
-              <img src="assets/NFT designs/banner-light.jpg" alt="Vagabond and Dash NFT project artwork" width="860" height="644" loading="lazy" decoding="async">
+            <div class="card-media" style="--c1:#14254D;--c2:#1B3263;--ar:430/323;--brand:#E8338A;--brand-ink:#FFFFFF">
+              <img src="assets/NFT designs/banner-navy.jpg" alt="Vagabond and Dash NFT project artwork" width="860" height="644" loading="lazy" decoding="async">
               <h3 class="card-title">Vagabond &amp; Dash — NFT Landing Pages</h3>
             </div>
           </a>
@@ -185,7 +187,9 @@
               <h3 class="about-lead" data-scramble>Where I’ve grown so far.</h3>
               <ol class="about-path" role="list">
                 <li><span class="mono">now</span>Open to work — looking for my next team</li>
-                <li><span class="mono">before</span>IFELSE Philippines — UI/UX Designer</li>
+                <li><span class="mono">may 2024 – dec 2026</span>IFELSE Philippines — UI/UX Designer</li>
+                <li><span class="mono">oct 2023 – may 2024</span>Revtra Pro, Inc</li>
+                <li><span class="mono">may 2020 – oct 2023</span>PCI Tech Center</li>
                 <li><span class="mono">the start</span>New Era University — BSEMC Game Development</li>
               </ol>
               <div class="about-stars" aria-hidden="true"><canvas></canvas></div>
@@ -201,11 +205,12 @@
   <footer class="contact" id="contact">
     <p class="mono">{ contact }</p>
     <p class="contact-lead">Have a problem worth untangling?</p>
-    <a class="contact-mail" href="mailto:asjcomia@gmail.com" data-cursor="say hi">asjcomia@gmail.com</a>
+    <a class="contact-mail" href="mailto:asjcomia@gmail.com" data-cursor="copy email" aria-describedby="mail-hint">asjcomia@gmail.com</a>
+    <span id="mail-hint" class="sr-only">Click to copy the email address</span>
+    <span class="sr-only" role="status" aria-live="polite" data-mail-status></span>
     <ul class="contact-links mono" role="list">
       <li><a href="https://www.linkedin.com/in/ascomia/" target="_blank" rel="noopener noreferrer">linkedin ↗</a></li>
       <li><a href="#contact">read.cv ↗</a></li>
-      <li><a href="#contact">résumé (pdf) ↗</a></li>
     </ul>
     <p class="wordmark" aria-hidden="true"><span>a</span><span>s</span><span>c</span><span>d</span><span>e</span><span>s</span><span>i</span><span>g</span><span>n</span></p>
     <div class="footer-meta mono muted"><a class="btn-text mono to-top" href="#top" data-cursor="up we go">{ back to top ↑ }</a></div>
@@ -1066,7 +1071,7 @@
     <div class="cs cs--nf" style="--cs-pink:#E8338A;--cs-blue:#F5A11C;--cs-black:#202020">
       <header class="cs-hero">
         <div class="cs-banner">
-          <img src="assets/NFT designs/banner-light.jpg" width="860" height="644" alt="Vagabond and Dash banner: the two collection logos above a rock-on hand on a pink glow" data-zoom>
+          <img src="assets/NFT designs/banner-navy.jpg" width="860" height="644" alt="Vagabond and Dash banner: the two collection logos above a rock-on hand on a pink glow over navy" data-zoom>
         </div>
         <div class="cs-intro">
           <div>
@@ -1121,6 +1126,6 @@
 
   <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
 
-  <script src="js/main.js?v=239" defer></script>
+  <script src="js/main.js?v=276" defer></script>
 </body>
 </html>

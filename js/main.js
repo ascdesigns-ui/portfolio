@@ -67,7 +67,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
   /* ---------- nav: border on scroll + current section ---------- */
   const nav = $('.nav');
   addEventListener('scroll', () => nav.classList.toggle('is-scrolled', scrollY > 8), { passive: true });
-  const navLinks = $$('.nav-links a');
+  const navLinks = $$('.nav-links a:not(.nav-resume)');   // the résumé link isn't a section
   const sectionObserver = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
@@ -877,7 +877,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
         if (it.media === 'none' || !it.box || it.name === 'clouds' || (it.vis ?? 1) <= 0.01) continue;
         const [bx, by, bw, bh] = it.box;
         if (bx > fx + fw || bx + bw < fx || by > fy + fh || by + bh < fy) continue;
-        mctx.save(); it.draw(mctx, skyTime); mctx.restore();
+        mctx.save(); mctx.filter = 'saturate(1.5) contrast(1.06) brightness(1.04)'; it.draw(mctx, skyTime); mctx.restore();   // livelier 3D colour
         propGlow(mctx, it.name, bx, by, bw, bh, skyTime);
       }
       mctx.restore();
@@ -1062,10 +1062,11 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
     h = Math.round(((h * 60 + 360) % 360) / 12) * 12;
     const l0 = (mx + mn) / 2, s0 = d ? d / (1 - Math.abs(2 * l0 - 1)) : 0;
-    const sat = s0 < 0.12 ? 0 : Math.min(90, Math.round(s0 * 110 / 10) * 10 + 20);
+    // pushed toward full saturation and a brighter middle so the objects read bright and juicy
+    const sat = s0 < 0.12 ? 0 : Math.min(100, Math.round(s0 * 120 / 10) * 10 + 40);
     const l = isDarkTheme()
-      ? (sat ? Math.round(Math.min(74, Math.max(60, 52 + l0 * 22))) : Math.round(62 + l0 * 30))
-      : (sat ? Math.round(Math.min(52, Math.max(34, 30 + l0 * 24))) : Math.round(18 + l0 * 30));
+      ? (sat ? Math.round(Math.min(72, Math.max(60, 54 + l0 * 20))) : Math.round(62 + l0 * 30))
+      : (sat ? Math.round(Math.min(54, Math.max(42, 38 + l0 * 20))) : Math.round(18 + l0 * 30));
     return `hsla(${h},${sat}%,${l}%,`;
   };
   function drawGlyphs(ctx, cache, ink = null) {
@@ -1209,7 +1210,7 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     const s = (S * 0.86 * 3 / box) / Math.max(bw, bh);               // same object size either way
     c.clearRect(0, 0, S, S);
     c.save(); c.translate(S / 2, S / 2); c.scale(s, s); c.translate(-(bx + bw / 2), -(by + bh / 2));
-    it.draw(c, skyTime);
+    c.save(); c.filter = 'saturate(1.6) contrast(1.08) brightness(1.05)'; it.draw(c, skyTime); c.restore();   // livelier 3D colour, same as the story frames
     propGlow(c, it.name, bx, by, bw, bh, skyTime);
     c.restore();
   }
@@ -2289,33 +2290,6 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
 })();
 
 
-// ---------- footer wordmark: each letter turns into colour ASCII on hover ----------
-(() => {
-  const letters = [...document.querySelectorAll('.wordmark span')];
-  if (!letters.length) return;
-  const INKS = ['#C2185B', '#3E4FEC', '#0F7468', '#A0560F', '#0D99FF', '#6E4BF2'];
-  const DENSE = '###%%%@@@**+=';
-  const T = 176, CW = 11, CH = 16, dpr = Math.min(devicePixelRatio || 1, 2);
-  const tile = (ink, seed) => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = T * dpr;
-    const c = cv.getContext('2d'); c.scale(dpr, dpr);
-    c.fillStyle = ink; c.font = '800 16px "JetBrains Mono", ui-monospace, monospace'; c.textBaseline = 'top';
-    let s = seed * 9301 + 49297;
-    const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-    for (let y = 0; y < T; y += CH) for (let x = 0; x < T; x += CW) c.fillText(DENSE[(rnd() * DENSE.length) | 0], x, y);
-    return cv.toDataURL('image/png');
-  };
-  const make = () => letters.forEach((el, i) => {
-    const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#141414';
-    el.style.setProperty('--ascii', `url(${tile(ink, i + 1)})`);
-    el.style.setProperty('--ascii-size', `${T}px`);
-  });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(make);
-  addEventListener('themechange', make);
-  // touch: a tap toggles the letter
-  letters.forEach((el) => el.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') el.classList.toggle('is-ascii'); }));
-})();
-
 // ---------- project modal: clicking a work card opens its case study ----------
 // PLACEHOLDER copy: replace each entry with the real project details (order matches the cards).
 (() => {
@@ -2998,3 +2972,23 @@ asciiScene('.about-stars', {
     z: [0.75, 0.95], S: [0.95, 1.1] },
   END: 1.2,
 });
+
+/* ---------- contact: clicking the email copies it instead of opening a mail app ---------- */
+(() => {
+  const a = document.querySelector('.contact-mail');
+  if (!a || !navigator.clipboard) return;          // no clipboard API: the mailto link still works
+  const status = document.querySelector('[data-mail-status]');
+  const addr = a.getAttribute('href').replace(/^mailto:/, '');
+  let t = 0;
+  a.addEventListener('click', async (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // modified clicks keep the normal link behaviour
+    e.preventDefault();
+    try { await navigator.clipboard.writeText(addr); } catch { location.href = a.href; return; }
+    if (status) status.textContent = 'Email address copied';
+    a.dataset.cursor = 'copied!';
+    a.dispatchEvent(new MouseEvent('mouseenter'));   // refresh the cursor label while still hovering
+    clearTimeout(t);
+    t = setTimeout(() => { if (status) status.textContent = ''; }, 1600);
+  });
+  a.addEventListener('mouseleave', () => { a.dataset.cursor = 'copy email'; });
+})();
