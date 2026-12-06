@@ -79,6 +79,21 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
   }, { rootMargin: '-45% 0px -50% 0px' });
   ['work', 'about', 'contact'].forEach((id) => sectionObserver.observe(document.getElementById(id)));
 
+  /* ---------- nav: menu button on phones ---------- */
+  const menuBtn = $('.menu-btn');
+  if (menuBtn) {
+    const setMenu = (open) => {
+      nav.classList.toggle('is-open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu');
+    };
+    menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+    $$('.nav-links a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
+    document.addEventListener('click', (e) => { if (nav.classList.contains('is-open') && !nav.contains(e.target)) setMenu(false); });
+    matchMedia('(max-width: 639px)').addEventListener('change', (m) => { if (!m.matches) setMenu(false); });
+  }
+
   /* ---------- sky: generated work desk + cut-out holes that feed the headline chips ---------- */
   const skyBox = $('.sky-canvas');
   const canvas = $('#sky');
@@ -977,9 +992,15 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
 
     // fit the design space to the height so nothing on the wall is cut off; the wall and desk simply
     // continue at the sides on wide screens. Narrow screens may crop up to ~40% of the width instead.
-    k = Math.min(H / DH, W / (DW * 0.6));
+    k = Math.min(H / DH, W / (DW * (W <= 720 ? 0.5 : 0.6)));   // phones crop a little more so the scene fills more of the tall screen
     ox = (W - DW * k) / 2;
     oy = H - DH * k;
+    // phones (portrait): the scene is much shorter than the stage. Instead of leaving the gap above it,
+    // centre the scene in the space left over above the caption card (which sits at the bottom on phones).
+    if (W <= 720 && oy > 0) {
+      const CARD = 170;                       // room kept for the caption card + its bottom margin
+      oy = Math.max(0, Math.min(oy, (oy - CARD) / 2));
+    }
     const deskT = (oy + DESK * k) / H;
     GROUND = [[0, WALL_TOP], [deskT, WALL_BOT], [deskT + 0.0001, DESK_TOP], [1, DESK_BOT]];
 
@@ -2083,7 +2104,8 @@ const propGlow = (c, name, x, y, w, h, t = 0) => {
     wantName = chapters[i].dataset.art;
     showArt(wantName);
   }
-  const isStory = () => story && wide();
+  // chapters switch in place as you scroll, on phones too; only very short screens (phones held sideways) get the plain stacked list
+  const isStory = () => story && innerHeight >= 560;
   function onScroll() {
     if (!isStory()) return;
     const r = section.getBoundingClientRect(), stage = section.querySelector('.about-stage');
