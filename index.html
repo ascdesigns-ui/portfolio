@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <!-- theme: saved choice, else the system setting; set before paint so there is no flash -->
   <script>(function(){try{var t=localStorage.getItem('theme');}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;})();</script>
+  <!-- first visit only: show the loading screen. Add ?intro to the address to see it again. -->
+  <script>(function(){try{if(!localStorage.getItem('visited')||/[?&]intro\b/.test(location.search)){localStorage.setItem('visited','1');document.documentElement.classList.add('is-intro');}}catch(e){}})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Alyssa Comia — UI/UX Designer</title>
   <meta name="description" content="Portfolio of Alyssa Comia, a UI/UX designer.">
@@ -11,9 +13,61 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@600&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=280">
+  <link rel="stylesheet" href="css/styles.css?v=281">
 </head>
 <body>
+  <!-- ============ LOADING SCREEN (first visit): noise settles into the name, then lifts away ============
+       Self-contained, so it always clears even if main.js fails. -->
+  <div class="intro" id="intro">
+    <p class="sr-only" role="status">Loading</p>
+    <div class="intro-in" aria-hidden="true">
+      <p class="intro-word"></p>
+      <div class="intro-bar"><i></i></div>
+      <p class="intro-meta mono"><span>{ loading }</span><span class="intro-num">0%</span></p>
+    </div>
+  </div>
+  <script>
+  (function () {
+    var root = document.documentElement, el = document.getElementById('intro');
+    if (!root.classList.contains('is-intro')) { el.remove(); return; }
+    var WORD = 'ascdesign', NOISE = '/\\+*=:.-{}<>#%', MIN = 1700, MAX = 5000;
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var word = el.querySelector('.intro-word'), bar = el.querySelector('.intro-bar i'), num = el.querySelector('.intro-num');
+    var cells = WORD.split('').map(function (ch) { var c = document.createElement('span'); c.textContent = still ? ch : ' '; word.appendChild(c); return c; });
+    var ready = false, done = false, t0 = 0, p = 0, lastSwap = 0;
+    var loaded = new Promise(function (r) { if (document.readyState === 'complete') r(); else addEventListener('load', r, { once: true }); });
+    loaded.then(function () { return document.fonts ? document.fonts.ready : 0; }).then(function () { ready = true; });
+
+    function frame(now) {
+      if (done) return;
+      if (!t0) t0 = now;
+      var t = now - t0, over = t > MAX;
+      // runs to 90% on its own, and only finishes once the page really is ready
+      var goal = Math.min(t / MIN, ready || over ? 1 : 0.9);
+      p += (goal - p) * 0.14; if (goal === 1 && p > 0.992) p = 1;
+      bar.style.transform = 'scaleX(' + p + ')';
+      num.textContent = Math.round(p * 100) + '%';
+      if (!still && (now - lastSwap > 60 || p === 1)) {
+        lastSwap = now;
+        cells.forEach(function (c, i) {
+          var set = p >= (i + 1) / WORD.length * 0.96;
+          c.textContent = set ? WORD[i] : NOISE[Math.random() * NOISE.length | 0];
+          c.className = set ? 'is-set' : '';
+        });
+      }
+      if (p === 1) setTimeout(leave, 260); else requestAnimationFrame(frame);
+    }
+    function leave() {
+      if (done) return; done = true;
+      ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { removeEventListener(e, leave); });
+      el.classList.add('is-leaving'); root.classList.remove('is-intro');
+      setTimeout(function () { el.remove(); }, 900);
+    }
+    // any click, key or scroll skips it
+    ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (e) { addEventListener(e, leave, { passive: true }); });
+    requestAnimationFrame(frame);
+  })();
+  </script>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- ============ NAV ============
@@ -1128,6 +1182,6 @@
 
   <div class="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
 
-  <script src="js/main.js?v=280" defer></script>
+  <script src="js/main.js?v=281" defer></script>
 </body>
 </html>
